@@ -213,7 +213,11 @@ export const UI = ({ hidden, showControls = true, showChat = true, ...props }) =
                         : 'bg-gray-800/80 text-gray-100 rounded-tl-sm'
                     }`}
                   >
-                    <p className="text-sm md:text-base">{msg.text}</p>
+                    <p className="text-sm md:text-base">
+                      {typeof msg.text === 'string' ? msg.text : 
+                       msg.text && msg.text.text ? msg.text.text : 
+                       'Message not available'}
+                    </p>
                   </div>
                 </div>
               ))}
