@@ -134,11 +134,17 @@ export function Avatar(props) {
     animations.find((a) => a.name === "Idle") ? "Idle" : animations[0].name
   );
   useEffect(() => {
-    actions[animation]
-      .reset()
-      .fadeIn(mixer.stats.actions.inUse === 0 ? 0 : 0.5)
-      .play();
-    return () => actions[animation].fadeOut(0.5);
+    if (actions[animation]) {
+      actions[animation]
+        .reset()
+        .fadeIn(mixer?.stats.actions.inUse === 0 ? 0 : 0.5)
+        .play();
+      return () => {
+        if (actions[animation]?.fadeOut) {
+          actions[animation].fadeOut(0.5);
+        }
+      };
+    }
   }, [animation]);
 
   const lerpMorphTarget = (target, value, speed = 0.1) => {
@@ -382,6 +388,33 @@ export function Avatar(props) {
       />
     </group>
   );
+
+  // Cleanup Three.js resources
+  useEffect(() => {
+    return () => {
+      if (scene) {
+        scene.traverse((obj) => {
+          if (obj.geometry) {
+            obj.geometry.dispose();
+          }
+          if (obj.material) {
+            if (Array.isArray(obj.material)) {
+              obj.material.forEach(mat => mat.dispose());
+            } else {
+              obj.material.dispose();
+            }
+          }
+          if (obj.skeleton) {
+            obj.skeleton.dispose();
+          }
+        });
+      }
+      if (mixer) {
+        mixer.stopAllAction();
+        mixer.uncacheRoot(scene);
+      }
+    };
+  }, []);
 }
 
 useGLTF.preload("/models/68a8184c78a54f62ce4e9d73.glb");
